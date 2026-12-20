@@ -1,6 +1,7 @@
 import { Marker, MercatorCoordinate, Popup, type LngLat, type Map as MlMap } from "maplibre-gl";
 import { fetchBytes, fetchRaster, type Manifest } from "./data";
 import type { IceLayer } from "./iceLayer";
+import { COMPACT_QUERY } from "./mobile";
 import { EARTH_CIRCUMFERENCE } from "./surface";
 
 /**
@@ -243,9 +244,30 @@ export class Inspector {
     this.traceText.className = "inspect-trace";
     root.append(title, this.status, this.chart, buttons, this.traceText, options);
 
-    const popup = new Popup({ maxWidth: "290px", closeOnClick: false }).setLngLat(lngLat).setDOMContent(root).addTo(this.map);
+    // on a phone the popup is parked at the top of the screen (app.css), so a pin marks the place
+    const compact = window.matchMedia(COMPACT_QUERY).matches;
+    const popup = new Popup({ maxWidth: compact ? "none" : "290px", closeOnClick: false, className: compact ? "parked" : "" })
+      .setLngLat(lngLat)
+      .setDOMContent(root)
+      .addTo(this.map);
+    const pin = compact ? new Marker({ element: Object.assign(document.createElement("div"), { className: "inspect-pin" }) }).setLngLat(lngLat).addTo(this.map) : null;
     this.popup = popup;
+    // the parked popup grows (history, trace text): move the map so the place stays in sight below it
+    const keepInSight = compact
+      ? new ResizeObserver(() => {
+          const bottom = popup.getElement()?.getBoundingClientRect().bottom ?? 0;
+          const barTop = document.getElementById("timebar")!.hidden
+            ? document.getElementById("recentbar")!.getBoundingClientRect().top
+            : document.getElementById("timebar")!.getBoundingClientRect().top;
+          const y = this.map.project(lngLat).y + this.map.getContainer().getBoundingClientRect().top;
+          if (y > bottom + 30 && y < barTop - 30) return;
+          this.map.panBy([0, y - (bottom + barTop) / 2], { duration: 400 });
+        })
+      : null;
+    keepInSight?.observe(root);
     popup.on("close", () => {
+      pin?.remove();
+      keepInSight?.disconnect();
       if (this.place !== place) return; // a newer popup has taken over
       this.traceOffsets = null;
       this.ice.setTraces("flow", []);

@@ -169,6 +169,7 @@ export class TimeBar {
     const shown = this.hovered ?? near;
     for (const m of this.markers) m.button.classList.toggle("active", m.event === shown);
     this.tip.hidden = !shown;
+    this.tip.classList.toggle("auto", !this.hovered); // shown because the slider passes it, not asked for
     if (!shown) return;
 
     const isEvent = "age" in shown;

@@ -1126,3 +1126,39 @@ button.era {
     bottom: calc(100% + 76px);
   }
 }
+
+/* phones: the place popup is parked along the top of the screen instead of covering the place */
+.maplibregl-popup.parked {
+  position: absolute;
+  top: calc(10px + env(safe-area-inset-top));
+  left: 10px;
+  right: 56px; /* clear of the zoom buttons */
+  transform: none !important;
+}
+.maplibregl-popup.parked .maplibregl-popup-tip {
+  display: none;
+}
+.maplibregl-popup.parked .maplibregl-popup-content {
+  max-height: 45vh;
+  overflow-y: auto;
+  box-shadow: 0 2px 14px rgba(0, 0, 0, 0.3);
+}
+.maplibregl-popup.parked .maplibregl-popup-close-button {
+  width: 40px;
+  height: 40px;
+  font-size: 24px;
+}
+.inspect-pin {
+  width: 14px;
+  height: 14px;
+  border: 2.5px solid white;
+  border-radius: 50%;
+  background: #d1342f;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
+  pointer-events: none;
+}
+
+/* phones: while a place popup is open, events the slider passes do not cover the map as well */
+body:has(.maplibregl-popup.parked) #event-tip.auto {
+  display: none;
+}
