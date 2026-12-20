@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="apple-touch-icon.png" />
     <title>Alpine Ice Age Explorer</title>
@@ -163,7 +163,7 @@
           <label class="range">Relief ×<output id="exag-out">1.0</output>
             <input type="range" id="exaggeration" min="1" max="3" step="0.1" value="1" /></label>
         </fieldset>
-        <fieldset>
+        <fieldset id="fly-menu">
           <legend>Fly <button type="button" class="info" aria-expanded="false" aria-controls="info-fly" aria-label="Flying controls">i</button></legend>
           <p class="info-text keys" id="info-fly" hidden><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> move<br />
             <kbd>E</kbd> up · <kbd>Q</kbd> down<br />
@@ -209,6 +209,7 @@
         <option value="10">10 ka/s</option>
       </select>
       <button type="button" id="era-recent" class="era" title="Glaciers in Switzerland since 1850, year by year">1850 – today ›</button>
+      <button type="button" class="menu-open" aria-controls="menu" aria-expanded="false" aria-label="Layers and settings"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
     </footer>
 
     <footer id="recentbar" hidden>
@@ -228,6 +229,7 @@
         <option value="40">40 years/s</option>
       </select>
       <button type="button" id="era-iceage" class="era" title="Back to the ice age, 120 000 years to today">‹ Ice age</button>
+      <button type="button" class="menu-open" aria-controls="menu" aria-expanded="false" aria-label="Layers and settings"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
     </footer>
 
     <script type="module" src="/src/main.ts"></script>

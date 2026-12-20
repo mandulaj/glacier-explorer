@@ -272,7 +272,7 @@ label.range select {
 #legend {
   position: absolute;
   left: 12px;
-  bottom: 142px;
+  bottom: calc(var(--bar-top, 128px) + 14px);
   width: 230px;
   box-sizing: border-box;
   padding: 8px 14px 6px;
@@ -548,7 +548,7 @@ kbd {
   position: absolute;
   left: 254px;
   right: 12px;
-  bottom: 142px;
+  bottom: calc(var(--bar-top, 128px) + 14px);
   background: var(--panel);
   border-radius: 10px;
   box-shadow: 0 2px 14px rgba(0, 0, 0, 0.25);
@@ -895,4 +895,234 @@ button.era {
 #recent-time:focus-visible::-moz-range-thumb,
 #time:focus-visible::-moz-range-thumb {
   box-shadow: 0 0 0 2px rgba(31, 111, 178, 0.6);
+}
+
+/* ---------------------------------------------------------------- phones and touch */
+
+/* opens the menu sheet from the time bar; phones only */
+.menu-open {
+  display: none;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: white;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+/* bigger targets wherever the pointer is a finger */
+@media (pointer: coarse) {
+  .info {
+    width: 24px;
+    height: 24px;
+    font-size: 13px;
+    line-height: 22px;
+  }
+  #events button {
+    top: -10px;
+    width: 28px;
+    height: 28px;
+    margin-left: -14px;
+  }
+  #events button::before {
+    left: 10px;
+    top: 10px;
+  }
+  .inspect-buttons button {
+    padding: 10px 6px;
+  }
+  .inspect-options summary {
+    padding: 6px 0;
+  }
+  #section-close {
+    width: 40px;
+    height: 40px;
+    font-size: 24px;
+  }
+  .section-marker {
+    width: 28px;
+    height: 28px;
+    font-size: 13px;
+    line-height: 28px;
+  }
+  #recent-marks button {
+    padding: 1px 6px;
+  }
+  #time,
+  #recent-time {
+    touch-action: none;
+  }
+}
+
+/* mouse look and keyboard flying need a mouse and a keyboard */
+@media (hover: none) and (pointer: coarse) {
+  #fly-menu {
+    display: none;
+  }
+}
+
+/* compact layout: keep in sync with COMPACT_QUERY in mobile.ts */
+@media (max-width: 640px), (pointer: coarse) and (max-height: 500px) {
+  :root {
+    font-size: 15px;
+  }
+
+  /* the menu is a full-screen sheet that slides up from the bottom */
+  #menu {
+    position: fixed;
+    inset: 0;
+    width: auto;
+    display: flex;
+    flex-direction: column;
+    padding-top: env(safe-area-inset-top);
+    border-radius: 0;
+    background: rgba(250, 250, 248, 0.98);
+    z-index: 10;
+    visibility: visible;
+    transform: none;
+  }
+  #menu.sheet-ready {
+    transition: transform 0.28s ease, visibility 0s;
+  }
+  #menu.collapsed {
+    visibility: hidden;
+    transform: translateY(100%);
+  }
+  #menu.sheet-ready.collapsed {
+    transition: transform 0.28s ease, visibility 0s 0.28s;
+  }
+  #menu.collapsed #menu-body {
+    display: block;
+  }
+  #menu-toggle {
+    flex: none;
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--line);
+    font-size: 17px;
+  }
+  #menu-toggle::after,
+  #menu.collapsed #menu-toggle::after {
+    content: "✕";
+    font-weight: 400;
+  }
+  #menu-body {
+    flex: 1;
+    max-height: none;
+    padding: 0 18px calc(24px + env(safe-area-inset-bottom));
+    overscroll-behavior: contain;
+  }
+  fieldset {
+    padding: 12px 0;
+  }
+  legend {
+    font-size: 12px;
+  }
+  label {
+    padding: 8px 0;
+  }
+  input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    margin: 0 8px 0 0;
+    vertical-align: -4px;
+  }
+  label.range input[type="range"] {
+    height: 32px;
+  }
+  /* 16px keeps iOS from zooming in when a select is tapped */
+  label.range select,
+  .inspect-options select {
+    padding: 8px;
+    font-size: 16px;
+  }
+  .info-text {
+    font-size: 13px;
+  }
+  #future-fly {
+    padding: 10px 14px;
+    font-size: 15px;
+  }
+
+  /* time bars: full width along the bottom edge */
+  #timebar,
+  #recentbar {
+    left: 0;
+    right: 0;
+    bottom: 0;
+    gap: 8px 10px;
+    padding: 10px 12px calc(8px + env(safe-area-inset-bottom));
+    padding-left: max(12px, env(safe-area-inset-left));
+    padding-right: max(12px, env(safe-area-inset-right));
+    border-radius: 14px 14px 0 0;
+  }
+  #play,
+  #recent-play {
+    width: 48px;
+    height: 48px;
+    font-size: 18px;
+  }
+  #recent-sub {
+    display: block;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  button.era {
+    height: 44px;
+    padding: 0 12px;
+    border-radius: 10px;
+    font-size: 14px;
+  }
+  .menu-open {
+    display: flex;
+  }
+
+  #legend {
+    width: 200px;
+  }
+  #section {
+    left: 12px;
+  }
+  #section-canvas {
+    height: 140px;
+  }
+  .maplibregl-popup {
+    z-index: 3; /* above the time bar */
+  }
+  /* attribution and logo sit above the time bar instead of under it */
+  .maplibregl-ctrl-bottom-left,
+  .maplibregl-ctrl-bottom-right {
+    bottom: var(--bar-top, 0);
+  }
+}
+
+/* portrait phones: the timeline gets a row of its own, the full width of the screen */
+@media (max-width: 640px) {
+  #timebar,
+  #recentbar {
+    flex-wrap: wrap;
+  }
+  #track,
+  #recent-track {
+    order: 1;
+    flex-basis: 100%;
+  }
+  #readout,
+  #recent-readout {
+    flex: 1 1 0;
+    width: auto;
+    min-width: 0;
+  }
+  #track {
+    height: 76px;
+  }
+  /* above the whole bar, not over its buttons */
+  #event-tip {
+    bottom: calc(100% + 76px);
+  }
 }

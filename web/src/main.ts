@@ -13,6 +13,7 @@ import { FlyControls } from "./fly";
 import { backgroundColor, buildStyle, FIRST_LABEL_LAYER, GROUP_LAYERS, TERRAIN_SOURCE, type LabelGroup } from "./style";
 import { FutureGlacier, GONE_COLOR, THICKNESS_RAMP, type FutureManifest } from "./future";
 import { END_YEAR, FIRST_YEAR, LAST_YEAR, RecentEra, type Backdrop } from "./recent";
+import { setupMobile } from "./mobile";
 import { installSeabed } from "./seabed";
 import { SeaLayer, type SeaLevelCurve } from "./seaLayer";
 import { TimeBar } from "./timebar";
@@ -356,7 +357,10 @@ function bindRecent(map: maplibregl.Map, onSwitch: (on: boolean) => void): Recen
   /** Year labels and inventory marks; drawn again when the bar grows to 2100. */
   const drawMarks = () => {
     marks.replaceChildren();
-    for (let year = FIRST_YEAR; year <= lastYear(); year += 25) {
+    const track = marks.clientWidth || 600;
+    // labels every 25 years where they fit (about 40 px each), every 50 on a phone
+    const step = (track / (lastYear() - FIRST_YEAR)) * 25 >= 40 ? 25 : 50;
+    for (let year = FIRST_YEAR; year <= lastYear(); year += step) {
       const span = document.createElement("span");
       span.style.left = `${left(year)}%`;
       span.textContent = String(year);
@@ -368,7 +372,6 @@ function bindRecent(map: maplibregl.Map, onSwitch: (on: boolean) => void): Recen
     band.hidden = lastYear() <= LAST_YEAR;
     band.style.left = `${left(LAST_YEAR)}%`;
     // neighbouring inventory years (2010, 2016) run into each other on a short bar
-    const track = marks.clientWidth || 600;
     let previous = -Infinity;
     for (const inv of recent.inventories) {
       const button = document.createElement("button");
@@ -376,7 +379,8 @@ function bindRecent(map: maplibregl.Map, onSwitch: (on: boolean) => void): Recen
       button.style.left = `${left(inv.year)}%`;
       const x = (left(inv.year) / 100) * track;
       button.textContent = x - previous < 34 ? `’${String(inv.year).slice(2)}` : String(inv.year);
-      if (x - previous < 34) button.style.transform = "none"; // starts at its year instead of being centred on it
+      // starts at its year instead of being centred on it: next to its neighbour, or at the start of the bar
+      if (x - previous < 34 || x < 20) button.style.transform = "none";
       previous = x;
       button.title = `${inv.name}: ${inv.area} km² of glaciers`;
       button.addEventListener("click", () => setYear(inv.year));
@@ -699,6 +703,7 @@ function bindDebris(map: maplibregl.Map, ice: IceLayer, manifest: Manifest, age:
   });
 }
 
+setupMobile();
 main().catch((e) => {
   console.error(e);
   document.body.insertAdjacentHTML("beforeend", `<pre style="position:absolute;top:40%;left:0;right:0;text-align:center">Failed to start: ${String(e)}</pre>`);

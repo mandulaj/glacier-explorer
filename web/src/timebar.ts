@@ -115,14 +115,24 @@ export class TimeBar {
         }, 300);
       }
     };
+    // a touch "leaves" as soon as the finger lifts: there the bubble stays until the next tap elsewhere
+    const leave = (e: Event) => {
+      if (e instanceof PointerEvent && e.pointerType !== "mouse") return;
+      hover(null)();
+    };
     const bind = (el: HTMLElement, item: TimelineEvent | Period) => {
       el.addEventListener("pointerenter", hover(item));
-      el.addEventListener("pointerleave", hover(null));
+      el.addEventListener("pointerleave", leave);
       el.addEventListener("focus", hover(item));
-      el.addEventListener("blur", hover(null));
+      el.addEventListener("blur", leave);
     };
     this.tip.addEventListener("pointerenter", () => clearTimeout(this.hideTimer));
-    this.tip.addEventListener("pointerleave", hover(null));
+    this.tip.addEventListener("pointerleave", leave);
+    document.addEventListener("pointerdown", (e) => {
+      if (e.pointerType === "mouse" || !this.hovered) return;
+      const target = e.target as Element;
+      if (!target.closest("#periods, #events, #event-tip")) hover(null)();
+    });
 
     const periods = document.getElementById("periods")!;
     for (const p of PERIODS) {
@@ -182,11 +192,10 @@ export class TimeBar {
     }
     this.tip.replaceChildren(...parts);
 
-    // keep the bubble inside the track
-    const track = this.tip.parentElement!.clientWidth;
+    // centred on the item but kept inside the track, whatever its width later becomes
     const centre = isEvent ? shown.age : (Math.min(shown.from, this.maxAge) + shown.to) / 2;
-    const x = (1 - centre / this.maxAge) * track;
-    this.tip.style.left = `${Math.min(Math.max(x - 125, 0), Math.max(track - 250, 0))}px`;
+    const pct = (1 - centre / this.maxAge) * 100;
+    this.tip.style.left = `clamp(0px, calc(${pct}% - 125px), max(0px, calc(100% - 250px)))`;
   }
 
   private drawTicks() {
